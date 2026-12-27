@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crema — Find your next third place</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Instrument Serif & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            alabaster: '#FCFAF7',
+            surface: '#FFFFFF',
+            hairline: '#EAE4DC',
+            ink: '#1A1614',
+            stone: '#6E655E',
+            accent: '#B85D3B',
+            'accent-hover': '#9E4D2F',
+            'accent-soft': '#F5EBE6',
+            subtle: '#F4EFE9',
+          },
+          fontFamily: {
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          boxShadow: {
+            card: '0 1px 2px rgba(26,22,20,0.03), 0 8px 24px rgba(26,22,20,0.04)',
+            'card-hover': '0 4px 12px rgba(26,22,20,0.06), 0 18px 36px rgba(26,22,20,0.08)',
+            modal: '0 24px 64px rgba(26,22,20,0.18)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: #FCFAF7;
+      color: #1A1614;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeInUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.98) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-modal { animation: modalPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Subtle gradient fallbacks if an external photo is slow/unavailable */
+    .fallback-1 { background: linear-gradient(135deg, #2D2622 0%, #6E5D52 100%); }
+    .fallback-2 { background: linear-gradient(135deg, #25332B 0%, #587061 100%); }
+    .fallback-3 { background: linear-gradient(135deg, #29292B 0%, #615B57 100%); }
+    .fallback-4 { background: linear-gradient(135deg, #4A3222 0%, #9E6E4E 100%); }
+    .fallback-5 { background: linear-gradient(135deg, #3D312A 0%, #8C7768 100%); }
+    .fallback-6 { background: linear-gradient(135deg, #262E30 0%, #5A6B6E 100%); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== STICKY GLASSMORPHIC NAV ==================== -->
+  <header class="sticky top-0 z-40 bg-alabaster/85 backdrop-blur-md border-b border-hairline">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Wordmark + Minimalist Coffee-Ring SVG -->
+      <a href="#" id="brandLink" class="flex items-center gap-2.5 shrink-0 group">
+        <span class="w-8 h-8 rounded-full border border-ink/15 bg-surface flex items-center justify-center shadow-sm group-hover:border-accent transition-colors">
+          <svg class="w-4 h-4 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="7.5" stroke-dasharray="34 10" stroke-linecap="round" />
+            <circle cx="12" cy="12" r="3.5" stroke-opacity="0.4" />
+          </svg>
+        </span>
+        <span class="font-serif text-2xl sm:text-[26px] tracking-tight text-ink leading-none">Crema</span>
+      </a>
+
+      <!-- Center: Explore / Saved Segmented Control -->
+      <div class="hidden sm:flex items-center p-1 rounded-full bg-subtle border border-hairline">
+        <button
+          id="navExploreBtn"
+          type="button"
+          class="px-4 py-1.5 rounded-full text-xs font-medium transition-all bg-surface text-ink shadow-sm cursor-pointer"
+        >
+          Explore
+        </button>
+        <button
+          id="navSavedBtn"
+          type="button"
+          class="px-4 py-1.5 rounded-full text-xs font-medium transition-all text-stone hover:text-ink flex items-center gap-1.5 cursor-pointer"
+        >
+          <span>Saved</span>
+          <span id="savedCountPill" class="px-1.5 py-0.5 rounded-full bg-ink/5 text-[10px] font-semibold">0</span>
+        </button>
+      </div>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2">
+        <button
+          id="headerShareBtn"
+          type="button"
+          title="Share Crema directory"
+          class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-hairline bg-surface hover:border-ink/25 text-xs font-medium text-stone hover:text-ink transition-colors cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+          </svg>
+          <span>Share</span>
+        </button>
+        <button
+          id="openListModalBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-ink hover:bg-accent text-white text-xs sm:text-sm font-medium transition-colors cursor-pointer active:scale-[0.98]"
+        >
+          <span>+ List a Cafe</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO SECTION ==================== -->
+  <section class="border-b border-hairline bg-surface">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10 sm:pt-16 sm:pb-14 text-center">
+      <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent mb-3">
+        Independent Coffee Directory
+      </p>
+      <h1 class="font-serif text-4xl sm:text-6xl lg:text-[68px] text-ink leading-[1.04] tracking-tight mb-4">
+        Find your next <span class="italic text-accent">third place.</span>
+      </h1>
+      <p class="text-sm sm:text-base text-stone max-w-xl mx-auto mb-8 leading-relaxed">
+        A curated index of independent cafes judged on espresso craft, spatial design, natural light, and community reviews.
+      </p>
+
+      <!-- Unified Search Bar -->
+      <div class="max-w-2xl mx-auto">
+        <div class="relative flex items-center bg-alabaster rounded-full border border-hairline focus-within:border-ink/40 focus-within:bg-surface focus-within:ring-4 focus-within:ring-accent/10 transition-all p-1.5">
+          <div class="pl-3.5 text-stone">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Search cafe, neighborhood, menu item, or vibe..."
+            class="w-full px-3 py-2 bg-transparent text-sm text-ink placeholder:text-stone/60 focus:outline-none"
+          />
+          <button
+            id="clearSearchBtn"
+            type="button"
+            class="hidden mr-1.5 px-2 py-1 rounded-full text-xs text-stone hover:text-ink hover:bg-subtle transition-colors cursor-pointer"
+          >
+            Clear
+          </button>
+          <kbd class="hidden sm:inline-flex items-center px-2.5 py-1 mr-1.5 rounded-full bg-surface border border-hairline text-[11px] font-medium text-stone">
+            /
+          </kbd>
+        </div>
+
+        <!-- Mobile Explore/Saved toggle -->
+        <div class="sm:hidden mt-4 inline-flex items-center p-1 rounded-full bg-subtle border border-hairline">
+          <button id="mobileExploreBtn" type="button" class="px-4 py-1.5 rounded-full text-xs font-medium bg-surface text-ink shadow-sm">Explore</button>
+          <button id="mobileSavedBtn" type="button" class="px-4 py-1.5 rounded-full text-xs font-medium text-stone">Saved (<span id="mobileSavedCount">0</span>)</button>
+        </div>
+      </div>
+
+      <!-- Quick Stats Strip -->
+      <div class="mt-9 pt-7 border-t border-hairline max-w-2xl mx-auto grid grid-cols-3 gap-4">
+        <div>
+          <p id="statCafes" class="font-serif text-2xl sm:text-3xl text-ink leading-none">6</p>
+          <p class="text-[11px] sm:text-xs text-stone mt-1.5">Curated cafes</p>
+        </div>
+        <div class="border-x border-hairline">
+          <p id="statReviews" class="font-serif text-2xl sm:text-3xl text-ink leading-none">14</p>
+          <p class="text-[11px] sm:text-xs text-stone mt-1.5">Verified reviews</p>
+        </div>
+        <div>
+          <p id="statAvgRating" class="font-serif text-2xl sm:text-3xl text-ink leading-none">4.8</p>
+          <p class="text-[11px] sm:text-xs text-stone mt-1.5">Average rating</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FILTER & SORT BAR ==================== -->
+  <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <!-- Aesthetic Filter Pills -->
+      <div id="filterChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 md:pb-0">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Sort Dropdown -->
+      <div class="flex items-center gap-2 shrink-0 self-end md:self-auto">
+        <span class="text-xs text-stone">Sort</span>
+        <div class="relative">
+          <select
+            id="sortSelect"
+            class="appearance-none bg-surface border border-hairline hover:border-ink/30 rounded-full pl-3.5 pr-8 py-1.5 text-xs font-medium text-ink focus:outline-none focus:border-ink cursor-pointer"
+          >
+            <option value="highest">Highest Rated</option>
+            <option value="reviewed">Most Reviewed</option>
+            <option value="newest">Newest</option>
+          </select>
+          <svg class="w-3.5 h-3.5 text-stone pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CAFE GRID ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-16">
+    <div id="cafeGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Cards injected dynamically -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-20 px-4">
+      <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-subtle border border-hairline flex items-center justify-center text-stone">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+      </div>
+      <h3 class="font-serif text-2xl text-ink mb-1.5">No matching cafes found</h3>
+      <p id="emptyStateSubtext" class="text-sm text-stone max-w-sm mx-auto mb-5">
+        Try clearing your search or switching to another aesthetic category.
+      </p>
+      <button
+        id="resetFiltersBtn"
+        type="button"
+        class="px-4 py-2 rounded-full bg-ink text-white text-xs font-medium hover:bg-accent transition-colors cursor-pointer"
+      >
+        Reset Filters
+      </button>
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-hairline bg-surface mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone">
+      <div class="flex items-center gap-2">
+        <span class="font-serif text-xl text-ink leading-none">Crema</span>
+        <span>— Independent cafe directory &amp; reviews.</span>
+      </div>
+      <p>Listings, reviews &amp; saved cafes persist locally in your browser.</p>
+    </div>
+  </footer>
+
+  <!-- ==================== CAFE DETAIL MODAL ==================== -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-ink/55 backdrop-blur-sm">
+    <div class="relative w-full max-w-4xl max-h-[92vh] bg-surface rounded-2xl sm:rounded-3xl shadow-modal border border-hairline overflow-hidden flex flex-col animate-modal" role="dialog" aria-modal="true">
+      <!-- Floating Top Controls -->
+      <div class="absolute top-3.5 right-3.5 z-20 flex items-center gap-2">
+        <button id="detailShareBtn" type="button" title="Copy share link" class="w-9 h-9 rounded-full bg-surface/90 hover:bg-surface text-ink shadow-sm flex items-center justify-center transition-colors cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+          </svg>
+        </button>
+        <button id="detailBookmarkBtn" type="button" title="Save cafe" class="w-9 h-9 rounded-full bg-surface/90 hover:bg-surface text-ink shadow-sm flex items-center justify-center transition-colors cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+          </svg>
+        </button>
+        <button id="closeDetailModalBtn" type="button" aria-label="Close" class="w-9 h-9 rounded-full bg-surface/90 hover:bg-surface text-ink shadow-sm flex items-center justify-center transition-colors cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Scrollable Content -->
+      <div class="overflow-y-auto flex-1">
+        <!-- Hero Image -->
+        <div id="detailBanner" class="relative h-56 sm:h-72 w-full fallback-1">
+          <img id="detailImage" src="" alt="" class="w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/25 to-transparent"></div>
+          <div class="absolute bottom-0 left-0 right-0 p-5 sm:p-7 text-white">
+            <div id="detailTags" class="flex flex-wrap items-center gap-1.5 mb-2"></div>
+            <h2 id="detailName" class="font-serif text-3xl sm:text-4xl leading-tight"></h2>
+            <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-white/90">
+              <span id="detailLocation"></span>
+              <span id="detailHours"></span>
+              <span id="detailPrice" class="font-semibold"></span>
+              <span id="detailRatingBadge" class="inline-flex items-center gap-1 bg-white/20 backdrop-blur-sm px-2.5 py-0.5 rounded-full font-medium"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="sticky top-0 z-10 bg-surface border-b border-hairline px-5 sm:px-7 flex items-center gap-6 overflow-x-auto no-scrollbar">
+          <button type="button" data-tab="overview" class="detail-tab py-3.5 text-xs sm:text-sm font-medium border-b-2 border-ink text-ink whitespace-nowrap cursor-pointer">
+            Overview &amp; Aesthetics
+          </button>
+          <button type="button" data-tab="menu" class="detail-tab py-3.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-stone hover:text-ink whitespace-nowrap cursor-pointer">
+            Menu
+          </button>
+          <button type="button" data-tab="reviews" class="detail-tab py-3.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-stone hover:text-ink whitespace-nowrap cursor-pointer">
+            Reviews <span id="detailReviewCountTab" class="ml-1 text-[11px] bg-subtle text-ink px-1.5 py-0.5 rounded-full">0</span>
+          </button>
+        </div>
+
+        <!-- Panels -->
+        <div class="p-5 sm:p-7">
+          <!-- Overview & Aesthetics -->
+          <div id="tab-overview" class="detail-panel space-y-6">
+            <div>
+              <h3 class="font-serif text-2xl text-ink mb-2">Ambiance &amp; Design</h3>
+              <p id="detailAmbiance" class="text-sm sm:text-[15px] text-stone leading-relaxed"></p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="p-3.5 rounded-xl bg-alabaster border border-hairline">
+                <p class="text-[11px] text-stone mb-1">Aesthetic</p>
+                <p id="detailAestheticCard" class="text-sm font-semibold text-ink"></p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-alabaster border border-hairline">
+                <p class="text-[11px] text-stone mb-1">Wi-Fi</p>
+                <p id="detailWifiCard" class="text-sm font-semibold text-ink"></p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-alabaster border border-hairline">
+                <p class="text-[11px] text-stone mb-1">Power Outlets</p>
+                <p id="detailOutletsCard" class="text-sm font-semibold text-ink"></p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-alabaster border border-hairline">
+                <p class="text-[11px] text-stone mb-1">Price Tier</p>
+                <p id="detailPriceCard" class="text-sm font-semibold text-ink"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Menu -->
+          <div id="tab-menu" class="detail-panel hidden">
+            <div id="detailMenuContainer" class="space-y-6"></div>
+          </div>
+
+          <!-- Reviews -->
+          <div id="tab-reviews" class="detail-panel hidden space-y-7">
+            <form id="reviewForm" class="p-5 rounded-2xl bg-alabaster border border-hairline space-y-4">
+              <div>
+                <h3 class="font-serif text-2xl text-ink">Write a review</h3>
+                <p class="text-xs text-stone mt-0.5">Share your notes on the espresso, light, seating, and overall vibe.</p>
+              </div>
+              <div>
+                <div class="flex items-center gap-1" id="starSelector">
+                  <button type="button" data-value="1" class="star-btn text-2xl text-hairline cursor-pointer" aria-label="1 star">★</button>
+                  <button type="button" data-value="2" class="star-btn text-2xl text-hairline cursor-pointer" aria-label="2 stars">★</button>
+                  <button type="button" data-value="3" class="star-btn text-2xl text-hairline cursor-pointer" aria-label="3 stars">★</button>
+                  <button type="button" data-value="4" class="star-btn text-2xl text-hairline cursor-pointer" aria-label="4 stars">★</button>
+                  <button type="button" data-value="5" class="star-btn text-2xl text-hairline cursor-pointer" aria-label="5 stars">★</button>
+                  <span id="starLabel" class="ml-2 text-xs font-medium text-stone">Select rating</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input id="reviewerName" type="text" required placeholder="Your name *" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-hairline text-sm text-ink focus:outline-none focus:border-ink" />
+                <input id="favoriteDrink" type="text" placeholder="Favorite drink (optional)" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-hairline text-sm text-ink focus:outline-none focus:border-ink" />
+              </div>
+              <textarea id="reviewText" required rows="3" placeholder="What stood out about this cafe? *" class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-hairline text-sm text-ink focus:outline-none focus:border-ink resize-none"></textarea>
+              <button type="submit" class="px-5 py-2.5 rounded-full bg-ink hover:bg-accent text-white text-xs sm:text-sm font-medium transition-colors cursor-pointer">
+                Post Review
+              </button>
+            </form>
+
+            <div id="detailReviewsList" class="space-y-3.5"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LIST A CAFE MODAL ==================== -->
+  <div id="listModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-ink/55 backdrop-blur-sm">
+    <div class="relative w-full max-w-2xl max-h-[92vh] bg-surface rounded-2xl sm:rounded-3xl shadow-modal border border-hairline overflow-hidden flex flex-col animate-modal" role="dialog" aria-modal="true">
+      <div class="px-6 py-4 border-b border-hairline flex items-center justify-between bg-alabaster/70">
+        <div>
+          <h2 class="font-serif text-2xl text-ink leading-tight">List a cafe</h2>
+          <p class="text-xs text-stone">Publish a new spot directly to the Crema index.</p>
+        </div>
+        <button id="closeListModalBtn" type="button" aria-label="Close" class="w-8 h-8 rounded-full border border-hairline bg-surface hover:bg-subtle flex items-center justify-center text-ink cursor-pointer">×</button>
+      </div>
+
+      <form id="listCafeForm" class="overflow-y-auto p-6 space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-medium text-stone mb-1.5">Cafe Name *</label>
+            <input id="newCafeName" type="text" required placeholder="e.g., Atelier Coffee" class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster border border-hairline text-sm text-ink focus:outline-none focus:bg-surface focus:border-ink" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone mb-1.5">Neighborhood / City *</label>
+            <input id="newCafeLocation" type="text" required placeholder="e.g., Arts District, LA" class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster border border-hairline text-sm text-ink focus:outline-none focus:bg-surface focus:border-ink" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label class="block text-xs font-medium text-stone mb-1.5">Hours *</label>
+            <input id="newCafeHours" type="text" required placeholder="7:30 AM – 6:00 PM" class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster border border-hairline text-sm text-ink focus:outline-none focus:bg-surface focus:border-ink" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone mb-1.5">Price Tier</label>
+            <select id="newCafePrice" class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster border border-hairline text-sm text-ink focus:outline-none focus:border-ink">
+              <option value="$">$ — Casual</option>
+              <option value="$$" selected>$$ — Moderate</option>
+              <option value="$$$">$$$ — Specialty</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone mb-1.5">Wi-Fi / Outlets</label>
+            <select id="newCafeWifi" class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster border border-hairline text-sm text-ink focus:outline-none focus:border-ink">
+              <option value="Fast Wi-Fi • Outlets">Fast Wi-Fi &amp; Outlets</option>
+              <option value="Free Wi-Fi • Limited">Wi-Fi • Limited Outlets</option>
+              <option value="Offline • Social">No Wi-Fi (Offline Space)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Aesthetic Multi-Select Tags -->
+        <div>
+          <label class="block text-xs font-medium text-stone mb-2">Aesthetic &amp; Vibe Tags * <span class="font-normal">(select 1 or more)</span></label>
+          <div id="aestheticTagPicker" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Cover Photo Selector -->
+        <div>
+          <label class="block text-xs font-medium text-stone mb-1.5">Cover Photo URL <span class="font-normal">(or pick a curated photo)</span></label>
+          <input id="newCafeImage" type="url" placeholder="https://images.unsplash.com/..." class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster border border-hairline text-sm text-ink focus:outline-none focus:bg-surface focus:border-ink mb-2" />
+          <div id="presetPicker" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-stone mb-1.5">Ambiance &amp; Aesthetics *</label>
+          <textarea id="newCafeAmbiance" required rows="3" placeholder="Describe the lighting, seating, architecture, music, and coffee philosophy..." class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster border border-hairline text-sm text-ink focus:outline-none focus:bg-surface focus:border-ink resize-none"></textarea>
+        </div>
+
+        <!-- Dynamic Menu Builder -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="block text-xs font-medium text-stone">Menu Items *</label>
+            <button id="addMenuItemBtn" type="button" class="text-xs font-semibold text-accent hover:text-accent-hover cursor-pointer">+ Add item</button>
+          </div>
+          <div id="menuInputsContainer" class="space-y-2"></div>
+        </div>
+
+        <div class="pt-4 border-t border-hairline flex items-center justify-end gap-2.5">
+          <button id="cancelListBtn" type="button" class="px-4 py-2 rounded-full text-xs font-medium text-stone hover:bg-subtle cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-full bg-ink hover:bg-accent text-white text-xs sm:text-sm font-medium transition-colors cursor-pointer">Publish Cafe</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== SHARE MODAL ==================== -->
+  <div id="shareModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/50 backdrop-blur-sm">
+    <div class="w-full max-w-md bg-surface rounded-2xl shadow-modal border border-hairline p-6 animate-modal" role="dialog" aria-modal="true">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-serif text-2xl text-ink">Share link</h3>
+        <button id="closeShareModalBtn" type="button" class="w-8 h-8 rounded-full hover:bg-subtle flex items-center justify-center text-stone cursor-pointer">×</button>
+      </div>
+      <p id="shareModalDesc" class="text-xs text-stone mb-4">Copy this direct link to share with friends.</p>
+      <div class="flex items-center gap-2">
+        <input id="shareLinkInput" type="text" readonly class="flex-1 px-3 py-2 rounded-xl bg-alabaster border border-hairline text-xs text-ink focus:outline-none" />
+        <button id="copyShareLinkBtn" type="button" class="shrink-0 px-4 py-2 rounded-xl bg-ink hover:bg-accent text-white text-xs font-medium transition-colors cursor-pointer">Copy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-ink text-white text-xs font-medium shadow-lg animate-fade-in">
+    <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
+    <span id="toastMessage">Done</span>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    const STORAGE_KEY = 'crema_cafes_v1';
+    const SAVED_KEY = 'crema_saved_v1';
+
+    const AESTHETIC_CATEGORIES = [
+      'All',
+      'Minimalist',
+      'Botanical',
+      'Industrial',
+      'Cozy',
+      'Vintage',
+      'Study-Friendly',
+    ];
+
+    const PRESET_IMAGES = [
+      { label: 'Minimal Bar', url: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=80' },
+      { label: 'Botanical', url: 'https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=1200&q=80' },
+      { label: 'Industrial', url: 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1200&q=80' },
+      { label: 'Cozy Light', url: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1200&q=80' },
+    ];
+
+    const INITIAL_CAFES = [
+      {
+        id: 'kanso',
+        name: 'Kanso Espresso Bar',
+        location: 'Downtown Arts District',
+        hours: '7:30 AM – 5:30 PM',
+        priceTier: '$$',
+        wifi: 'Fast Wi-Fi',
+        outlets: 'Bar seating',
+        aesthetic: 'Minimalist',
+        tags: ['Minimalist', 'Pour-Over', 'Natural Light'],
+        image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=80',
+        fallbackClass: 'fallback-1',
+        createdAt: 1700000600,
+        ambiance:
+          'Poured concrete floors, pale hinoki wood benches, and an uncluttered white-oak espresso bar bathed in soft morning light. Inspired by Japanese wabi-sabi restraint—no visual noise, just clean acoustics and meticulously dialed-in espresso.',
+        menu: [
+          { category: 'Espresso', name: 'Kanso Cortado', description: 'Double ristretto with velvety whole or oat milk.', price: '$4.75' },
+          { category: 'Filter', name: 'Washed Ethiopian V60', description: 'Bergamot, white peach, and jasmine finish.', price: '$6.00' },
+          { category: 'Seasonal', name: 'Black Sesame Oat Latte', description: 'House-toasted sesame paste with silky micro-foam.', price: '$5.75' },
+          { category: 'Pastry', name: 'Matcha Financier', description: 'Crisp-edged brown butter almond cake.', price: '$4.25' },
+        ],
+        reviews: [
+          { author: 'Hannah Cho', rating: 5, drink: 'Black Sesame Oat Latte', text: 'The calmest room in the Arts District. Every detail—from the ceramic cups to the low-volume ambient playlist—feels intentional.', date: '3 days ago' },
+          { author: 'Devon Ross', rating: 5, drink: 'Washed Ethiopian V60', text: 'Cleanest pour-over extraction I have had all year. Baristas genuinely care about water temp and grind consistency.', date: '2 weeks ago' },
+        ],
+      },
+      {
+        id: 'fern-and-filter',
+        name: 'Fern & Filter Conservatory',
+        location: 'Westside Garden Quarter',
+        hours: '8:00 AM – 6:30 PM',
+        priceTier: '$$',
+        wifi: 'Free Wi-Fi',
+        outlets: 'Select tables',
+        aesthetic: 'Botanical',
+        tags: ['Botanical', 'Glasshouse', 'Courtyard'],
+        image: 'https://images.unsplash.com/photo-1445116572660-236099ec97a0?auto=format&fit=crop&w=1200&q=80',
+        fallbackClass: 'fallback-2',
+        createdAt: 1700000500,
+        ambiance:
+          'A sunlit steel-framed glasshouse overflowing with hanging ferns, olive trees, and warm terrazzo tables. Dappled light filters through the canopy all afternoon, making it feel miles away from the city.',
+        menu: [
+          { category: 'Signature', name: 'Cardamom Honey Cold Brew', description: '18-hour slow steep with wildflower honey and green cardamom.', price: '$5.50' },
+          { category: 'Tea', name: 'Ceremonial Matcha Tonic', description: 'Chilled yuzu tonic layered beneath hand-whisked Uji matcha.', price: '$6.25' },
+          { category: 'Espresso', name: 'Oat Flat White', description: 'Bright citrus espresso with glossy micro-foam.', price: '$5.25' },
+          { category: 'Kitchen', name: 'Herb Ricotta Tartine', description: 'Sourdough topped with whipped ricotta, lemon zest, and thyme.', price: '$10.50' },
+        ],
+        reviews: [
+          { author: 'Nadia Benali', rating: 5, drink: 'Cardamom Honey Cold Brew', text: 'Sitting under the olive trees with a cold brew is pure therapy. Go on a weekday morning for the quietest table.', date: '5 days ago' },
+          { author: 'Samir Patel', rating: 4, drink: 'Ceremonial Matcha Tonic', text: 'Unbelievable lighting and plant curation. Gets lively around weekend brunch.', date: '3 weeks ago' },
+          { author: 'Claire Lin', rating: 5, drink: 'Oat Flat White', text: 'Lovely staff and one of the best flat whites on the Westside.', date: '1 month ago' },
+        ],
+      },
+      {
+        id: 'ironworks',
+        name: 'Ironworks Coffee Roasters',
+        location: 'Old Mill District',
+        hours: '7:00 AM – 6:00 PM',
+        priceTier: '$$',
+        wifi: 'Fast Wi-Fi',
+        outlets: 'Abundant',
+        aesthetic: 'Industrial',
+        tags: ['Industrial', 'In-House Roaster', 'Loft'],
+        image: 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1200&q=80',
+        fallbackClass: 'fallback-3',
+        createdAt: 1700000400,
+        ambiance:
+          'Housed inside a restored 1920s foundry with towering steel trusses, weathered brick walls, and a gleaming cast-iron roaster humming behind glass. Raw, spacious, and energized by the aroma of freshly roasted single origins.',
+        menu: [
+          { category: 'Filter', name: 'Single-Origin Tasting Flight', description: 'Two seasonal washed micro-lots brewed side by side.', price: '$8.50' },
+          { category: 'Espresso', name: 'Foundry Gibraltar', description: 'Equal parts rich espresso and steamed whole milk.', price: '$4.80' },
+          { category: 'Cold', name: 'Nitro Cascara Spritz', description: 'Crisp sparkling coffee-cherry tea on tap.', price: '$5.25' },
+          { category: 'Pastry', name: 'Salted Brown Butter Cookie', description: 'Crisp edges, chewy center, flaky sea salt.', price: '$3.90' },
+        ],
+        reviews: [
+          { author: 'Marcus Vance', rating: 5, drink: 'Single-Origin Tasting Flight', text: 'Serious roasters with zero pretension. The high ceilings give it incredible energy without feeling cramped.', date: '1 week ago' },
+          { author: 'Elena Brooks', rating: 5, drink: 'Foundry Gibraltar', text: 'Rich, chocolatey espresso and great seating if you want to get two hours of focused work done.', date: '3 weeks ago' },
+        ],
+      },
+      {
+        id: 'cedar-and-steam',
+        name: 'Cedar & Steam',
+        location: 'Maplewood Village',
+        hours: '7:30 AM – 7:00 PM',
+        priceTier: '$',
+        wifi: 'Free Wi-Fi',
+        outlets: 'Along wall',
+        aesthetic: 'Cozy',
+        tags: ['Cozy', 'Warm Wood', 'Bakery'],
+        image: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1200&q=80',
+        fallbackClass: 'fallback-4',
+        createdAt: 1700000300,
+        ambiance:
+          'Rich cedar paneling, soft amber pendant lamps, and deeply cushioned leather banquettes that invite you to linger. Smells perpetually of toasted cinnamon, espresso crema, and fresh sourdough pulled warm from the oven.',
+        menu: [
+          { category: 'Signature', name: 'Smoked Maple Latte', description: 'Barrel-aged maple syrup folded into double espresso.', price: '$5.40' },
+          { category: 'Classic', name: 'House Cappuccino', description: 'Balanced, sweet, and topped with dense velvety foam.', price: '$4.50' },
+          { category: 'Pastry', name: 'Cardamom Morning Bun', description: 'Flaky brioche laminated with freshly ground spice.', price: '$4.25' },
+          { category: 'Tea', name: 'Spiced Chai Concentrate', description: 'House-simmered black tea, ginger, clove, and oat milk.', price: '$5.00' },
+        ],
+        reviews: [
+          { author: 'Owen Grant', rating: 5, drink: 'Smoked Maple Latte', text: 'My favorite neighborhood ritual on rainy mornings. The maple latte and cardamom bun never miss.', date: '4 days ago' },
+          { author: 'Maya Kapoor', rating: 5, drink: 'Cardamom Morning Bun', text: 'Warm lighting, genuinely kind baristas, and comfortable seating you actually want to stay in.', date: '2 weeks ago' },
+        ],
+      },
+      {
+        id: 'archive-cafe',
+        name: 'Archive Cafe',
+        location: 'University Row',
+        hours: '8:00 AM – 9:00 PM',
+        priceTier: '$',
+        wifi: 'Free Wi-Fi',
+        outlets: 'Moderate',
+        aesthetic: 'Vintage',
+        tags: ['Vintage', 'Vinyl', 'Library'],
+        image: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=80',
+        fallbackClass: 'fallback-5',
+        createdAt: 1700000200,
+        ambiance:
+          'Mid-century walnut shelving lined with art monographs and well-thumbed paperbacks, vintage brass reading lamps, and a curated vinyl deck playing classic jazz and soul all evening. Nostalgic, warm, and deeply characterful.',
+        menu: [
+          { category: 'Espresso', name: 'Classic Macchiato', description: 'Bold double shot marked with a dollop of steamed milk.', price: '$4.00' },
+          { category: 'Signature', name: 'Orange Zest Americano', description: 'Chilled espresso brightened with fresh orange oil.', price: '$4.75' },
+          { category: 'Sweet', name: 'Espresso Affogato', description: 'Madagascar vanilla gelato drowned in hot espresso.', price: '$6.00' },
+        ],
+        reviews: [
+          { author: 'Leo Martin', rating: 4, drink: 'Orange Zest Americano', text: 'Unmatched evening atmosphere near campus. Love flipping through the design books over a chilled americano.', date: '1 week ago' },
+          { author: 'Priya Nair', rating: 5, drink: 'Espresso Affogato', text: 'Warm, nostalgic, and never pretentious. The vinyl selection is always spot on.', date: '3 weeks ago' },
+        ],
+      },
+      {
+        id: 'stillwater',
+        name: 'Stillwater Pour House',
+        location: 'Riverside Terrace',
+        hours: '7:00 AM – 10:00 PM',
+        priceTier: '$$',
+        wifi: 'Fiber 1Gbps',
+        outlets: 'Every seat',
+        aesthetic: 'Study-Friendly',
+        tags: ['Study-Friendly', 'Quiet', 'Power Everywhere'],
+        image: 'https://images.unsplash.com/photo-1521017432531-fbd92d768814?auto=format&fit=crop&w=1200&q=80',
+        fallbackClass: 'fallback-6',
+        createdAt: 1700000100,
+        ambiance:
+          'Purpose-built for deep focus: wide solid-ash desks, ergonomic chairs, power outlets tucked beneath every seat, acoustic ceiling baffles, and panoramic river views. Blazing fiber Wi-Fi with bottomless batch-brew refills for regulars.',
+        menu: [
+          { category: 'Filter', name: 'Bottomless Batch Brew', description: 'Rotating single-origin drip with complimentary refills.', price: '$4.50' },
+          { category: 'Espresso', name: 'Brown Sugar Oat Cortado', description: 'Smooth double shot lightly sweetened with muscovado.', price: '$5.10' },
+          { category: 'Tea', name: 'Roasted Hojicha Latte', description: 'Low-caffeine toasted green tea ideal for late study.', price: '$5.25' },
+          { category: 'Kitchen', name: 'Almond Butter Toast', description: 'Seeded sourdough, banana, cacao nibs, and flaky salt.', price: '$7.50' },
+        ],
+        reviews: [
+          { author: 'Aarav Mehta', rating: 5, drink: 'Bottomless Batch Brew', text: 'Finally a cafe designed with remote workers in mind. Every seat has a socket and the lighting is easy on the eyes.', date: '2 days ago' },
+          { author: 'Grace Kim', rating: 5, drink: 'Roasted Hojicha Latte', text: 'Quiet enough for deep reading, open until 10 PM, and the river terrace view is a huge bonus.', date: '10 days ago' },
+          { author: 'Julian Cole', rating: 4, drink: 'Brown Sugar Oat Cortado', text: 'Reliable Wi-Fi and consistently good coffee. Gets busy around midterms.', date: '1 month ago' },
+        ],
+      },
+    ];
+
+    // State
+    let cafes = loadFromStorage(STORAGE_KEY, INITIAL_CAFES);
+    let savedIds = new Set(loadFromStorage(SAVED_KEY, []));
+    let viewMode = 'explore'; // 'explore' | 'saved'
+    let activeFilter = 'All';
+    let currentSearch = '';
+    let currentSort = 'highest';
+    let activeCafeId = null;
+    let selectedStarRating = 0;
+    let selectedNewTags = new Set(['Minimalist']);
+    let toastTimer = null;
+
+    // Helpers
+    function loadFromStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return fallback;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cafes));
+        localStorage.setItem(SAVED_KEY, JSON.stringify(Array.from(savedIds)));
+      } catch (e) {}
+    }
+
+    function getAvgRating(cafe) {
+      if (!cafe.reviews || cafe.reviews.length === 0) return 0;
+      return cafe.reviews.reduce((sum, r) => sum + Number(r.rating), 0) / cafe.reviews.length;
+    }
+
+    function escapeHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = str ?? '';
+      return div.innerHTML;
+    }
+
+    function showToast(msg) {
+      document.getElementById('toastMessage').textContent = msg;
+      const toast = document.getElementById('toast');
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
+
+    function getShareUrl(cafeId) {
+      const base = window.location.href.split('#')[0];
+      return cafeId ? `${base}#cafe-${cafeId}` : base;
+    }
+
+    function openShareModal(cafeId = null, cafeName = 'Crema') {
+      const url = getShareUrl(cafeId);
+      document.getElementById('shareLinkInput').value = url;
+      document.getElementById('shareModalDesc').textContent = cafeId
+        ? `Copy this direct link to share ${cafeName}.`
+        : 'Copy this link to share the Crema cafe directory.';
+      document.getElementById('shareModal').classList.remove('hidden');
+      document.getElementById('shareModal').classList.add('flex');
+    }
+
+    function copyTextToClipboard(text) {
+      const input = document.getElementById('shareLinkInput');
+      input.value = text;
+      input.select();
+      try {
+        document.execCommand('copy');
+        showToast('Link copied to clipboard');
+      } catch (e) {
+        showToast('Press Ctrl+C / Cmd+C to copy');
+      }
+    }
+
+    // Stats & Saved Counts
+    function updateStats() {
+      const totalReviews = cafes.reduce((acc, c) => acc + (c.reviews?.length || 0), 0);
+      const ratedCafes = cafes.filter((c) => c.reviews && c.reviews.length > 0);
+      const overallAvg =
+        ratedCafes.length > 0
+          ? ratedCafes.reduce((acc, c) => acc + getAvgRating(c), 0) / ratedCafes.length
+          : 0;
+
+      document.getElementById('statCafes').textContent = cafes.length;
+      document.getElementById('statReviews').textContent = totalReviews;
+      document.getElementById('statAvgRating').textContent = overallAvg > 0 ? overallAvg.toFixed(1) : '—';
+      document.getElementById('savedCountPill').textContent = savedIds.size;
+      document.getElementById('mobileSavedCount').textContent = savedIds.size;
+    }
+
+    // View Mode (Explore vs Saved)
+    function setViewMode(mode) {
+      viewMode = mode;
+      const isExplore = mode === 'explore';
+
+      document.getElementById('navExploreBtn').className = isExplore
+        ? 'px-4 py-1.5 rounded-full text-xs font-medium transition-all bg-surface text-ink shadow-sm cursor-pointer'
+        : 'px-4 py-1.5 rounded-full text-xs font-medium transition-all text-stone hover:text-ink cursor-pointer';
+      document.getElementById('navSavedBtn').className = !isExplore
+        ? 'px-4 py-1.5 rounded-full text-xs font-medium transition-all bg-surface text-ink shadow-sm flex items-center gap-1.5 cursor-pointer'
+        : 'px-4 py-1.5 rounded-full text-xs font-medium transition-all text-stone hover:text-ink flex items-center gap-1.5 cursor-pointer';
+
+      document.getElementById('mobileExploreBtn').className = isExplore
+        ? 'px-4 py-1.5 rounded-full text-xs font-medium bg-surface text-ink shadow-sm'
+        : 'px-4 py-1.5 rounded-full text-xs font-medium text-stone';
+      document.getElementById('mobileSavedBtn').className = !isExplore
+        ? 'px-4 py-1.5 rounded-full text-xs font-medium bg-surface text-ink shadow-sm'
+        : 'px-4 py-1.5 rounded-full text-xs font-medium text-stone';
+
+      renderCafes();
+    }
+
+    // Filter Chips
+    function renderFilterChips() {
+      const container = document.getElementById('filterChips');
+      container.innerHTML = AESTHETIC_CATEGORIES.map((cat) => {
+        const active = activeFilter === cat;
+        return `
+          <button
+            type="button"
+            data-filter="${escapeHTML(cat)}"
+            class="filter-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+              active
+                ? 'bg-ink text-white border-ink'
+                : 'bg-surface text-stone border-hairline hover:border-ink/30 hover:text-ink'
+            }"
+          >${escapeHTML(cat)}</button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.filter-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.dataset.filter;
+          renderFilterChips();
+          renderCafes();
+        });
+      });
+    }
+
+    // Toggle Bookmark
+    function toggleSave(cafeId) {
+      if (savedIds.has(cafeId)) {
+        savedIds.delete(cafeId);
+        showToast('Removed from Saved');
+      } else {
+        savedIds.add(cafeId);
+        showToast('Saved to your list');
+      }
+      saveState();
+      updateStats();
+      renderCafes();
+      if (activeCafeId === cafeId) updateDetailBookmarkIcon(cafeId);
+    }
+
+    function updateDetailBookmarkIcon(cafeId) {
+      const btn = document.getElementById('detailBookmarkBtn');
+      const isSaved = savedIds.has(cafeId);
+      btn.innerHTML = isSaved
+        ? `<svg class="w-4 h-4 text-accent fill-accent" viewBox="0 0 24 24"><path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>`
+        : `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>`;
+    }
+
+    // Render Cafe Grid
+    function renderCafes() {
+      const q = currentSearch.trim().toLowerCase();
+      const filtered = cafes
+        .filter((cafe) => {
+          if (viewMode === 'saved' && !savedIds.has(cafe.id)) return false;
+          if (activeFilter !== 'All' && cafe.aesthetic !== activeFilter && !(cafe.tags || []).includes(activeFilter)) return false;
+          if (!q) return true;
+          const menuStr = (cafe.menu || []).map((m) => `${m.name} ${m.category || ''}`).join(' ').toLowerCase();
+          return (
+            cafe.name.toLowerCase().includes(q) ||
+            cafe.location.toLowerCase().includes(q) ||
+            cafe.aesthetic.toLowerCase().includes(q) ||
+            cafe.ambiance.toLowerCase().includes(q) ||
+            (cafe.tags || []).join(' ').toLowerCase().includes(q) ||
+            menuStr.includes(q)
+          );
+        })
+        .sort((a, b) => {
+          if (currentSort === 'highest') return getAvgRating(b) - getAvgRating(a);
+          if (currentSort === 'reviewed') return (b.reviews?.length || 0) - (a.reviews?.length || 0);
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+
+      const grid = document.getElementById('cafeGrid');
+      const empty = document.getElementById('emptyState');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        document.getElementById('emptyStateSubtext').textContent =
+          viewMode === 'saved'
+            ? 'You have not bookmarked any cafes yet. Tap the bookmark icon on any cafe to save it here.'
+            : 'Try clearing your search or switching to another aesthetic category.';
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered
+        .map((cafe, i) => {
+          const avg = getAvgRating(cafe);
+          const avgStr = avg > 0 ? avg.toFixed(1) : 'New';
+          const count = cafe.reviews?.length || 0;
+          const isSaved = savedIds.has(cafe.id);
+
+          return `
+            <article
+              data-id="${escapeHTML(cafe.id)}"
+              class="cafe-card group bg-surface rounded-2xl border border-hairline overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 flex flex-col cursor-pointer animate-fade-in"
+              style="animation-delay:${Math.min(i * 40, 200)}ms"
+            >
+              <!-- Image -->
+              <div class="relative h-52 overflow-hidden ${escapeHTML(cafe.fallbackClass || 'fallback-1')}">
+                <img
+                  src="${escapeHTML(cafe.image)}"
+                  alt="${escapeHTML(cafe.name)}"
+                  loading="lazy"
+                  onerror="this.style.display='none'"
+                  class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-ink/45 via-transparent to-transparent"></div>
+
+                <!-- Top Row Badges & Bookmark -->
+                <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-1 rounded-full bg-surface/92 backdrop-blur-sm text-ink text-[11px] font-medium">
+                    ${escapeHTML(cafe.aesthetic)}
+                  </span>
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      data-action="share"
+                      data-id="${escapeHTML(cafe.id)}"
+                      data-name="${escapeHTML(cafe.name)}"
+                      title="Share cafe"
+                      class="card-action-btn w-8 h-8 rounded-full bg-surface/92 backdrop-blur-sm text-ink hover:text-accent flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      data-action="save"
+                      data-id="${escapeHTML(cafe.id)}"
+                      title="${isSaved ? 'Remove bookmark' : 'Save cafe'}"
+                      class="card-action-btn w-8 h-8 rounded-full bg-surface/92 backdrop-blur-sm ${isSaved ? 'text-accent' : 'text-ink hover:text-accent'} flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <svg class="w-3.5 h-3.5 ${isSaved ? 'fill-accent' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Rating Pill -->
+                <div class="absolute bottom-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface/95 text-ink text-xs font-semibold shadow-sm">
+                  <span class="text-accent">★</span>
+                  <span>${avgStr}</span>
+                  <span class="text-stone font-normal">(${count})</span>
+                </div>
+              </div>
+
+              <!-- Body -->
+              <div class="p-5 flex-1 flex flex-col">
+                <div class="flex items-start justify-between gap-2">
+                  <h2 class="font-serif text-[25px] text-ink leading-tight group-hover:text-accent transition-colors">
+                    ${escapeHTML(cafe.name)}
+                  </h2>
+                  <span class="text-xs font-medium text-stone pt-1 shrink-0">${escapeHTML(cafe.priceTier)}</span>
+                </div>
+
+                <p class="text-xs text-stone mt-1">${escapeHTML(cafe.location)}</p>
+
+                <p class="text-xs sm:text-[13px] text-stone/90 leading-relaxed mt-3 line-clamp-2 flex-1">
+                  ${escapeHTML(cafe.ambiance)}
+                </p>
+
+                <!-- Meta Footer -->
+                <div class="mt-4 pt-3.5 border-t border-hairline flex items-center justify-between text-[11px] text-stone">
+                  <span class="inline-flex items-center gap-1.5">
+                    <span>${escapeHTML(cafe.wifi || 'Wi-Fi')}</span>
+                    <span class="text-hairline">•</span>
+                    <span>${escapeHTML(cafe.outlets || 'Outlets')}</span>
+                  </span>
+                  <span class="font-semibold text-ink group-hover:text-accent transition-colors">Details →</span>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      grid.querySelectorAll('.cafe-card').forEach((card) => {
+        card.addEventListener('click', () => openDetailModal(card.dataset.id));
+      });
+
+      grid.querySelectorAll('.card-action-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (btn.dataset.action === 'save') {
+            toggleSave(btn.dataset.id);
+          } else if (btn.dataset.action === 'share') {
+            openShareModal(btn.dataset.id, btn.dataset.name);
+          }
+        });
+      });
+    }
+
+    // Detail Modal
+    function openDetailModal(cafeId) {
+      const cafe = cafes.find((c) => c.id === cafeId);
+      if (!cafe) return;
+      activeCafeId = cafeId;
+
+      const avg = getAvgRating(cafe);
+      const count = cafe.reviews?.length || 0;
+
+      document.getElementById('detailBanner').className = `relative h-56 sm:h-72 w-full ${cafe.fallbackClass || 'fallback-1'}`;
+      const img = document.getElementById('detailImage');
+      img.style.display = 'block';
+      img.src = cafe.image;
+      img.alt = cafe.name;
+      img.onerror = function () { this.style.display = 'none'; };
+
+      document.getElementById('detailTags').innerHTML = (cafe.tags || [cafe.aesthetic])
+        .map((t) => `<span class="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-white text-[11px] font-medium">${escapeHTML(t)}</span>`)
+        .join('');
+
+      document.getElementById('detailName').textContent = cafe.name;
+      document.getElementById('detailLocation').textContent = cafe.location;
+      document.getElementById('detailHours').textContent = cafe.hours;
+      document.getElementById('detailPrice').textContent = cafe.priceTier;
+      document.getElementById('detailRatingBadge').innerHTML = `<span class="text-accent">★</span> ${avg > 0 ? avg.toFixed(1) : 'New'} (${count})`;
+
+      document.getElementById('detailAmbiance').textContent = cafe.ambiance;
+      document.getElementById('detailAestheticCard').textContent = cafe.aesthetic;
+      document.getElementById('detailWifiCard').textContent = cafe.wifi || 'Available';
+      document.getElementById('detailOutletsCard').textContent = cafe.outlets || 'Select seats';
+      document.getElementById('detailPriceCard').textContent = cafe.priceTier === '$' ? '$ Casual' : cafe.priceTier === '$$' ? '$$ Moderate' : '$$$ Specialty';
+
+      // Group Menu by Category
+      const grouped = (cafe.menu || []).reduce((acc, item) => {
+        const cat = item.category || 'House Menu';
+        if (!acc[cat]) acc[cat] = [];
+        acc[cat].push(item);
+        return acc;
+      }, {});
+
+      document.getElementById('detailMenuContainer').innerHTML = Object.entries(grouped)
+        .map(
+          ([cat, items]) => `
+          <div>
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-stone mb-3">${escapeHTML(cat)}</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${items
+                .map(
+                  (item) => `
+                <div class="p-4 rounded-xl bg-alabaster border border-hairline flex items-start justify-between gap-3">
+                  <div>
+                    <p class="text-sm font-semibold text-ink">${escapeHTML(item.name)}</p>
+                    ${item.description ? `<p class="text-xs text-stone mt-0.5">${escapeHTML(item.description)}</p>` : ''}
+                  </div>
+                  <span class="text-sm font-semibold text-accent shrink-0">${escapeHTML(item.price)}</span>
+                </div>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+        `
+        )
+        .join('');
+
+      updateDetailBookmarkIcon(cafe.id);
+      renderDetailReviews(cafe);
+      switchDetailTab('overview');
+      resetStars();
+
+      document.getElementById('detailModal').classList.remove('hidden');
+      document.getElementById('detailModal').classList.add('flex');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function renderDetailReviews(cafe) {
+      const reviews = cafe.reviews || [];
+      const avg = getAvgRating(cafe);
+      document.getElementById('detailReviewCountTab').textContent = reviews.length;
+      document.getElementById('detailRatingBadge').innerHTML = `<span class="text-accent">★</span> ${avg > 0 ? avg.toFixed(1) : 'New'} (${reviews.length})`;
+
+      const container = document.getElementById('detailReviewsList');
+      if (reviews.length === 0) {
+        container.innerHTML = `<p class="text-sm text-stone text-center py-6">No reviews yet. Be the first to share your thoughts.</p>`;
+        return;
+      }
+
+      container.innerHTML = reviews
+        .map(
+          (r) => `
+          <div class="p-4 rounded-xl bg-surface border border-hairline">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-full bg-subtle text-ink text-xs font-semibold flex items-center justify-center">
+                  ${escapeHTML(r.author.charAt(0).toUpperCase())}
+                </div>
+                <span class="text-sm font-semibold text-ink">${escapeHTML(r.author)}</span>
+                <span class="text-[11px] text-stone">• ${escapeHTML(r.date || 'Just now')}</span>
+              </div>
+              <span class="text-xs text-accent tracking-tight">${'★'.repeat(r.rating)}${'<span class="text-hairline">★</span>'.repeat(5 - r.rating)}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-stone leading-relaxed mt-1">${escapeHTML(r.text)}</p>
+            ${r.drink ? `<span class="inline-block mt-2.5 text-[11px] font-medium text-accent bg-accent-soft px-2 py-0.5 rounded-full">Favorite: ${escapeHTML(r.drink)}</span>` : ''}
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function switchDetailTab(name) {
+      document.querySelectorAll('.detail-tab').forEach((btn) => {
+        const active = btn.dataset.tab === name;
+        btn.classList.toggle('border-ink', active);
+        btn.classList.toggle('text-ink', active);
+        btn.classList.toggle('border-transparent', !active);
+        btn.classList.toggle('text-stone', !active);
+      });
+      document.querySelectorAll('.detail-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${name}`);
+      });
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+      document.getElementById('detailModal').classList.remove('flex');
+      document.body.classList.remove('overflow-hidden');
+      activeCafeId = null;
+    }
+
+    // Star Rating Picker
+    const starBtns = document.querySelectorAll('.star-btn');
+    function updateStars(val) {
+      const labels = ['Select rating', 'Poor', 'Fair', 'Good', 'Great', 'Exceptional'];
+      starBtns.forEach((b) => {
+        const v = Number(b.dataset.value);
+        b.classList.toggle('text-accent', v <= val);
+        b.classList.toggle('text-hairline', v > val);
+      });
+      document.getElementById('starLabel').textContent = labels[val] || 'Select rating';
+    }
+    function resetStars() { selectedStarRating = 0; updateStars(0); }
+
+    starBtns.forEach((btn) => {
+      btn.addEventListener('click', () => { selectedStarRating = Number(btn.dataset.value); updateStars(selectedStarRating); });
+      btn.addEventListener('mouseenter', () => updateStars(Number(btn.dataset.value)));
+      btn.addEventListener('mouseleave', () => updateStars(selectedStarRating));
+    });
+
+    document.getElementById('reviewForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!activeCafeId) return;
+      if (selectedStarRating === 0) return showToast('Please choose a star rating');
+
+      const author = document.getElementById('reviewerName').value.trim();
+      const drink = document.getElementById('favoriteDrink').value.trim();
+      const text = document.getElementById('reviewText').value.trim();
+      if (!author || !text) return;
+
+      const cafe = cafes.find((c) => c.id === activeCafeId);
+      if (!cafe) return;
+      cafe.reviews.unshift({ author, rating: selectedStarRating, drink, text, date: 'Just now' });
+
+      saveState();
+      updateStats();
+      renderDetailReviews(cafe);
+      renderCafes();
+      e.target.reset();
+      resetStars();
+      showToast('Review published');
+    });
+
+    // List a Cafe Modal helpers
+    function renderAestheticTagPicker() {
+      const picker = document.getElementById('aestheticTagPicker');
+      picker.innerHTML = AESTHETIC_CATEGORIES.filter((c) => c !== 'All')
+        .map((tag) => {
+          const active = selectedNewTags.has(tag);
+          return `
+            <button type="button" data-tag="${escapeHTML(tag)}" class="tag-pick-btn px-3 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+              active ? 'bg-ink text-white border-ink' : 'bg-alabaster text-stone border-hairline hover:border-ink/30'
+            }">${escapeHTML(tag)}</button>
+          `;
+        })
+        .join('');
+
+      picker.querySelectorAll('.tag-pick-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.tag;
+          if (selectedNewTags.has(t)) {
+            if (selectedNewTags.size > 1) selectedNewTags.delete(t);
+          } else {
+            selectedNewTags.add(t);
+          }
+          renderAestheticTagPicker();
+        });
+      });
+    }
+
+    function renderPresetPicker() {
+      const el = document.getElementById('presetPicker');
+      el.innerHTML =
+        `<span class="text-[11px] text-stone shrink-0">Presets:</span>` +
+        PRESET_IMAGES.map(
+          (p) => `<button type="button" data-url="${p.url}" class="preset-btn shrink-0 px-2.5 py-1 rounded-full bg-subtle hover:bg-hairline text-[11px] font-medium text-ink cursor-pointer">${escapeHTML(p.label)}</button>`
+        ).join('');
+      el.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById('newCafeImage').value = btn.dataset.url;
+          showToast('Preset cover selected');
+        });
+      });
+    }
+
+    function addMenuRow() {
+      const row = document.createElement('div');
+      row.className = 'menu-row grid grid-cols-12 gap-2';
+      row.innerHTML = `
+        <input type="text" placeholder="Item name" class="m-name col-span-6 px-3 py-2 rounded-xl bg-alabaster border border-hairline text-xs text-ink focus:outline-none focus:border-ink" />
+        <input type="text" placeholder="Category" class="m-cat col-span-3 px-3 py-2 rounded-xl bg-alabaster border border-hairline text-xs text-ink focus:outline-none focus:border-ink" />
+        <input type="text" placeholder="$5.00" class="m-price col-span-2 px-3 py-2 rounded-xl bg-alabaster border border-hairline text-xs text-ink focus:outline-none focus:border-ink" />
+        <button type="button" class="m-del col-span-1 rounded-xl text-stone hover:text-accent hover:bg-subtle cursor-pointer">×</button>
+      `;
+      row.querySelector('.m-del').addEventListener('click', () => {
+        if (document.querySelectorAll('.menu-row').length > 1) row.remove();
+      });
+      document.getElementById('menuInputsContainer').appendChild(row);
+    }
+
+    document.getElementById('listCafeForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('newCafeName').value.trim();
+      const location = document.getElementById('newCafeLocation').value.trim();
+      const hours = document.getElementById('newCafeHours').value.trim();
+      const priceTier = document.getElementById('newCafePrice').value;
+      const wifiCombo = document.getElementById('newCafeWifi').value.split(' • ');
+      const ambiance = document.getElementById('newCafeAmbiance').value.trim();
+      let image = document.getElementById('newCafeImage').value.trim();
+      if (!image) image = PRESET_IMAGES[Math.floor(Math.random() * PRESET_IMAGES.length)].url;
+
+      const menu = [];
+      document.querySelectorAll('.menu-row').forEach((r) => {
+        const mn = r.querySelector('.m-name').value.trim();
+        if (mn) {
+          menu.push({
+            name: mn,
+            category: r.querySelector('.m-cat').value.trim() || 'Signature',
+            price: r.querySelector('.m-price').value.trim() || '$5.00',
+            description: 'Crafted fresh daily.',
+          });
+        }
+      });
+      if (menu.length === 0) return showToast('Add at least one menu item');
+
+      const tags = Array.from(selectedNewTags);
+      const newCafe = {
+        id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + Date.now().toString().slice(-4),
+        name,
+        location,
+        hours,
+        priceTier,
+        wifi: wifiCombo[0] || 'Free Wi-Fi',
+        outlets: wifiCombo[1] || 'Select tables',
+        aesthetic: tags[0],
+        tags,
+        image,
+        fallbackClass: `fallback-${(cafes.length % 6) + 1}`,
+        createdAt: Math.floor(Date.now() / 1000),
+        ambiance,
+        menu,
+        reviews: [],
+      };
+
+      cafes.unshift(newCafe);
+      saveState();
+      currentSort = 'newest';
+      document.getElementById('sortSelect').value = 'newest';
+      activeFilter = 'All';
+      currentSearch = '';
+      document.getElementById('searchInput').value = '';
+      setViewMode('explore');
+      renderFilterChips();
+      updateStats();
+      renderCafes();
+
+      e.target.reset();
+      document.getElementById('menuInputsContainer').innerHTML = '';
+      addMenuRow();
+      addMenuRow();
+      document.getElementById('listModal').classList.add('hidden');
+      document.getElementById('listModal').classList.remove('flex');
+      document.body.classList.remove('overflow-hidden');
+      showToast(`${name} is now live on Crema`);
+    });
+
+    // Event Bindings
+    document.getElementById('navExploreBtn').addEventListener('click', () => setViewMode('explore'));
+    document.getElementById('navSavedBtn').addEventListener('click', () => setViewMode('saved'));
+    document.getElementById('mobileExploreBtn').addEventListener('click', () => setViewMode('explore'));
+    document.getElementById('mobileSavedBtn').addEventListener('click', () => setViewMode('saved'));
+    document.getElementById('headerShareBtn').addEventListener('click', () => openShareModal(null));
+    document.getElementById('detailShareBtn').addEventListener('click', () => {
+      const cafe = cafes.find((c) => c.id === activeCafeId);
+      if (cafe) openShareModal(cafe.id, cafe.name);
+    });
+    document.getElementById('detailBookmarkBtn').addEventListener('click', () => {
+      if (activeCafeId) toggleSave(activeCafeId);
+    });
+
+    document.getElementById('closeShareModalBtn').addEventListener('click', () => {
+      document.getElementById('shareModal').classList.add('hidden');
+      document.getElementById('shareModal').classList.remove('flex');
+    });
+    document.getElementById('copyShareLinkBtn').addEventListener('click', () => {
+      copyTextToClipboard(document.getElementById('shareLinkInput').value);
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      currentSearch = e.target.value;
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !currentSearch);
+      renderCafes();
+    });
+    document.getElementById('clearSearchBtn').addEventListener('click', () => {
+      currentSearch = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderCafes();
+    });
+    document.getElementById('sortSelect').addEventListener('change', (e) => {
+      currentSort = e.target.value;
+      renderCafes();
+    });
+    document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+      activeFilter = 'All';
+      currentSearch = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      setViewMode('explore');
+      renderFilterChips();
+      renderCafes();
+    });
+
+    document.querySelectorAll('.detail-tab').forEach((btn) => {
+      btn.addEventListener('click', () => switchDetailTab(btn.dataset.tab));
+    });
+    document.getElementById('closeDetailModalBtn').addEventListener('click', closeDetailModal);
+    document.getElementById('detailModal').addEventListener('click', (e) => {
+      if (e.target.id === 'detailModal') closeDetailModal();
+    });
+
+    document.getElementById('openListModalBtn').addEventListener('click', () => {
+      document.getElementById('listModal').classList.remove('hidden');
+      document.getElementById('listModal').classList.add('flex');
+      document.body.classList.add('overflow-hidden');
+    });
+    const closeList = () => {
+      document.getElementById('listModal').classList.add('hidden');
+      document.getElementById('listModal').classList.remove('flex');
+      document.body.classList.remove('overflow-hidden');
+    };
+    document.getElementById('closeListModalBtn').addEventListener('click', closeList);
+    document.getElementById('cancelListBtn').addEventListener('click', closeList);
+    document.getElementById('listModal').addEventListener('click', (e) => {
+      if (e.target.id === 'listModal') closeList();
+    });
+    document.getElementById('addMenuItemBtn').addEventListener('click', addMenuRow);
+
+    // Keyboard shortcuts: "/" focuses search, "Escape" closes modals
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        document.getElementById('searchInput').focus();
+      }
+      if (e.key === 'Escape') {
+        closeDetailModal();
+        closeList();
+        document.getElementById('shareModal').classList.add('hidden');
+        document.getElementById('shareModal').classList.remove('flex');
+      }
+    });
+
+    // Support direct anchor links (e.g., #cafe-kanso)
+    function handleHashOpen() {
+      const hash = window.location.hash;
+      if (hash && hash.startsWith('#cafe-')) {
+        const id = hash.replace('#cafe-', '');
+        if (cafes.some((c) => c.id === id)) openDetailModal(id);
+      }
+    }
+
+    // Boot
+    renderFilterChips();
+    renderAestheticTagPicker();
+    renderPresetPicker();
+    addMenuRow();
+    addMenuRow();
+    updateStats();
+    renderCafes();
+    handleHashOpen();
+  </script>
+</body>
+</html>
